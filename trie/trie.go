@@ -116,9 +116,6 @@ func (t *Trie[V]) Put(key string, val V) {
 	if len(key) == 0 {
 		return
 	}
-	if !t.Contains(key) {
-		t.n++
-	}
 	t.root = t.put(t.root, key, val, 0)
 }
 
@@ -136,6 +133,9 @@ func (t *Trie[V]) put(x *node[V], key string, val V, d int) *node[V] {
 	} else if d < len(key)-1 {
 		x.mid = t.put(x.mid, key, val, d+1)
 	} else {
+		if !x.valid {
+			t.n++
+		}
 		x.val = val
 		x.valid = true
 	}

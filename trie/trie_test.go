@@ -95,6 +95,34 @@ func Example() {
 	// [f§o f§oo]
 }
 
+func TestPutPrefixSize(t *testing.T) {
+	tr := trie.New[int]()
+	tr.Put("catalog", 1)
+	tr.Put("cat", 2)
+	tr.Put("cat", 3)
+	if v, ok := tr.Get("cat"); !ok || v != 3 || tr.Size() != 2 {
+		t.Fatalf("after overwrite: got (%d, %t), size %d", v, ok, tr.Size())
+	}
+
+	tr.Remove("cat")
+	tr.Put("cat", 0)
+	if tr.Size() != 2 || !tr.Contains("cat") || !tr.Contains("catalog") {
+		t.Fatalf("after reinsertion: size=%d keys=%v", tr.Size(), tr.Keys())
+	}
+}
+
+func BenchmarkPutOverwrite(b *testing.B) {
+	tr := trie.New[int]()
+	keys := []string{"users/list", "users/login", "users/logout", "users/lookup"}
+	for i, key := range keys {
+		tr.Put(key, i)
+	}
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		tr.Put(keys[i%len(keys)], i)
+	}
+}
+
 func TestRemoveSize(t *testing.T) {
 	tr := trie.New[int]()
 	tr.Remove("missing")

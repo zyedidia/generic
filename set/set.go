@@ -108,20 +108,30 @@ func (s Set[K]) SymmetricDifference(others ...SetOf[K]) Set[K] {
 
 func (s Set[K]) InPlaceIntersection(others ...SetOf[K]) Set[K] {
 	for _, other := range others {
+		// Removing during Each can move unvisited keys in hash-backed sets.
+		var remove []K
 		s.Each(func(key K) {
 			if !other.Has(key) {
-				s.Remove(key)
+				remove = append(remove, key)
 			}
 		})
+		for _, key := range remove {
+			s.Remove(key)
+		}
 	}
 	return s
 }
 
 func (s Set[K]) InPlaceDifference(others ...SetOf[K]) Set[K] {
 	for _, other := range others {
+		// The operand may share storage with s, including s itself.
+		var remove []K
 		other.Each(func(key K) {
-			s.Remove(key)
+			remove = append(remove, key)
 		})
+		for _, key := range remove {
+			s.Remove(key)
+		}
 	}
 	return s
 }

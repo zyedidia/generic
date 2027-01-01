@@ -49,6 +49,19 @@ func TestArray2D_fill(t *testing.T) {
 	}
 }
 
+func TestArray2D_appendToRowSlices(t *testing.T) {
+	arr := New[int](2, 2)
+	row := append(arr.Row(0), 1)
+	if got := arr.Get(0, 1); got != 0 {
+		t.Errorf("appending to Row(0) produced %v and changed the next row's first cell to %d", row, got)
+	}
+
+	span := append(arr.RowSpan(0, 0, 0), 2)
+	if got := arr.Get(1, 0); got != 0 {
+		t.Errorf("appending to RowSpan(0, 0, 0) produced %v and changed the next cell to %d", span, got)
+	}
+}
+
 func TestArray2D_rowSpan(t *testing.T) {
 	arr := New[int](5, 5)
 	span := arr.RowSpan(1, 3, 2)

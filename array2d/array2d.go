@@ -134,7 +134,8 @@ func (a Array2D[T]) RowSpan(x1, x2, y int) []T {
 	if x2 < x1 {
 		x1, x2 = x2, x1
 	}
-	return a.slice[x1+y*a.width : 1+x2+y*a.width]
+	end := y*a.width + x2 + 1
+	return a.slice[y*a.width+x1 : end : end]
 }
 
 // Row returns a mutable slice for an entire row. Changing values in this slice
@@ -143,7 +144,8 @@ func (a Array2D[T]) Row(y int) []T {
 	if y < 0 || y >= a.height {
 		panic(fmt.Sprintf("array2d: y index out of range [%d] with height %d", y, a.height))
 	}
-	return a.slice[y*a.width : a.width+y*a.width]
+	end := (y + 1) * a.width
+	return a.slice[y*a.width : end : end]
 }
 
 // Fill will assign all values inside the region to the specified value.
